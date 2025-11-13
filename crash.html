@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OP Memory Leak Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ff6347;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ff4500;
+        }
+        #log {
+            margin-top: 20px;
+            text-align: left;
+            max-width: 600px;
+            margin: 20px auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+            overflow-y: auto;
+            height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>OP Memory Leak Demonstration</h1>
+    <p>Click the button to start the memory leak process. Monitor your browser's memory usage in DevTools (F12 > Memory tab). Use responsibly—this can crash your tab!</p>
+    <button id="startButton">Unleash OP Leak</button>
+    <div id="log">Logs will appear here...</div>
+
+    <script>
+        // OP Memory Leak Demo - Amplified for max heap consumption
+
+        let memoryLeakArray = [];  // Global hoard for references
+
+        function causeMemoryLeak() {
+            for (let i = 0; i < 2000; i++) {  // Doubled iterations for faster bloat
+                // Massive string with randomness to avoid deduping
+                let largeString = 'an enormous repetitive string designed to devour heaps of memory rapidly ' + Math.random().toString(36).repeat(50);
+                memoryLeakArray.push(largeString.repeat(5000));  // 5x larger repeats
+                
+                // Add bloated arrays/objects for diversity
+                let hugeArray = new Array(100000).fill(Math.random());  // ~800KB+ per array (numbers are 8 bytes each)
+                memoryLeakArray.push(hugeArray);
+                
+                // Self-referencing object for GC-resistant cycles
+                let cyclicObj = { data: new Array(50000).fill('leak'), ref: null };
+                cyclicObj.ref = cyclicObj;  // Circular ref prevents easy GC
+                memoryLeakArray.push(cyclicObj);
+            }
+            
+            // Enhanced memory logging
+            if (window.performance && window.performance.memory) {
+                const mem = window.performance.memory;
+                const logDiv = document.getElementById('log');
+                logDiv.innerHTML += `<p>Used JS Heap: ${(mem.usedJSHeapSize / 1024 / 1024).toFixed(2)} MB</p>`;
+                logDiv.innerHTML += `<p>Total JS Heap: ${(mem.totalJSHeapSize / 1024 / 1024).toFixed(2)} MB</p>`;
+                logDiv.innerHTML += `<p>Heap Limit: ${(mem.jsHeapSizeLimit / 1024 / 1024).toFixed(2)} MB</p>`;
+                logDiv.innerHTML += '<hr>';
+                logDiv.scrollTop = logDiv.scrollHeight;  // Auto-scroll to bottom
+            }
+        }
+
+        // Attach to button
+        document.getElementById('startButton').addEventListener('click', () => {
+            setInterval(causeMemoryLeak, 50);  // Shorter interval for rapid escalation
+        });
+
+        // Optional initial calls (comment out if not needed)
+        // causeMemoryLeak();
+        // causeMemoryLeak();
+        // causeMemoryLeak();
+    </script>
+</body>
+</html>
